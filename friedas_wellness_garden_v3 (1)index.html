@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wellness Garden">
+<meta name="theme-color" content="#FBF7F4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<title>Wellness Garden — Frieda</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Nunito:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF7F4;--bg2:#F5EFE9;--bg3:#EDE5DC;--card:#FFFFFF;--card2:#FDFBF9;
+  --border:#E8DED2;--border2:#D8CCBC;
+  --text:#3A2E24;--text2:#5C4E42;--muted:#9E8E7E;--soft:#BCA898;
+  --sage:#8B7A5A;--sage2:#A69468;--sage-l:#F5F0E8;--sage-d:#6B5A3A;
+  --lavender:#B09088;--lavender2:#C4A8A0;--lavender-l:#F8F0EE;
+  --rose:#D4918A;--rose2:#E0ACA6;--rose-l:#FDF4F2;
+  --gold:#C4A060;--gold2:#D4B474;--gold-l:#FDF8EE;
+  --cannabis:#7A9A4A;--cannabis2:#8AB252;
+  --brown:#8B6F50;--brown2:#A68862;--brown-d:#6B5638;--brown-l:#F2EAE0;
+  --mocha:#7A6450;--caramel:#C49A6C;--cream:#FFF8F2;
+  --blush:#F0D4CE;--blush2:#E8BEB6;--blush-l:#FDF6F4;
+  --r:16px;--rs:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+input,textarea,select,button{font-family:inherit;font-size:16px}
+.serif{font-family:'Playfair Display',serif}
+
+/* ═══ CANNABIS LEAF SVG PATTERN ═══ */
+.leaf-pattern{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M40 10 C40 10 35 25 25 30 C30 28 35 27 40 35 C45 27 50 28 55 30 C45 25 40 10 40 10Z M40 35 C40 35 30 40 22 38 C28 42 34 42 40 50 C46 42 52 42 58 38 C50 40 40 35 40 35Z M40 50 L40 70' fill='%236B7A3C' stroke='%236B7A3C' stroke-width='.5'/%3E%3C/svg%3E");
+}
+
+/* ═══ LOGIN ═══ */
+.login{display:flex;min-height:100vh;position:relative;overflow:hidden}
+.login-img{flex:1;background:url('https://cdn.pixabay.com/photo/2020/10/05/19/23/cat-5630804_1280.jpg') center/cover;position:relative;display:none}
+@media(min-width:900px){.login-img{display:block}}
+.login-img::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,145,138,.25),rgba(139,111,78,.2))}
+.login-img .img-text{position:absolute;bottom:60px;left:40px;right:40px;color:white;z-index:1}
+.login-img .img-text h2{font-family:'Playfair Display',serif;font-size:36px;margin-bottom:8px;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.login-img .img-text p{font-size:14px;opacity:.85;text-shadow:0 1px 8px rgba(0,0,0,.2)}
+.login-form{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;background:var(--bg);position:relative;z-index:1;min-width:360px}
+.login-box{width:100%;max-width:400px}
+.login-box .logo{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.login-box .logo span{font-size:36px}
+.login-box h1{font-family:'Playfair Display',serif;font-size:32px;color:var(--brown-d)}
+.login-box .tagline{font-family:'Playfair Display',serif;font-style:italic;color:var(--muted);font-size:16px;margin:4px 0 32px}
+.login-box input{width:100%;padding:14px 18px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:15px;margin-bottom:14px;outline:none;transition:border .2s}
+.login-box input:focus{border-color:var(--sage)}
+.login-box .login-btn{width:100%;padding:15px;background:linear-gradient(135deg,#8B6F50,#D4918A);border:none;border-radius:var(--rs);color:white;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.02em}
+.login-box .login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,145,138,.25)}
+.login-box .hint{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+
+/* ═══ APP SHELL ═══ */
+.app{display:none}.app.active{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+@media(max-width:900px){.app.active{grid-template-columns:1fr;grid-template-rows:1fr auto}}
+
+/* ═══ SIDEBAR (Desktop) ═══ */
+.sidebar{background:var(--card);border-right:1px solid var(--border);padding:24px 0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+@media(max-width:900px){.sidebar{display:none}}
+.sidebar .sb-header{padding:0 24px 20px;border-bottom:1px solid var(--border)}
+.sidebar .sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sidebar .sb-logo span{font-size:28px}
+.sidebar .sb-logo h2{font-family:'Playfair Display',serif;font-size:18px;color:var(--brown-d)}
+.sidebar .sb-greeting{font-size:12px;color:var(--muted);font-style:italic}
+.sidebar nav{flex:1;padding:12px 0}
+.sidebar nav button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 24px;background:none;border:none;color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;text-align:left;transition:all .15s;border-left:3px solid transparent}
+.sidebar nav button:hover{background:var(--bg2);color:var(--brown-d)}
+.sidebar nav button.active{background:var(--sage-l);color:var(--brown-d);border-left-color:var(--sage);font-weight:700}
+.sidebar nav button .ni{font-size:18px;width:24px;text-align:center}
+.sidebar .sb-cat{padding:16px 24px;border-top:1px solid var(--border)}
+.side .catpic img{width:100%;border-radius:var(--r);object-fit:cover;height:140px;opacity:.85}
+.sidebar .sb-cat p{font-size:11px;color:var(--muted);text-align:center;margin-top:6px;font-style:italic}
+.sidebar .sb-logout{padding:12px 24px;border-top:1px solid var(--border)}
+.sidebar .sb-logout button{width:100%;padding:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);color:var(--muted);font-size:12px;cursor:pointer}
+
+/* ═══ MOBILE NAV ═══ */
+.mobilenav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(251,247,244,.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:8px 0 max(8px,env(safe-area-inset-bottom));z-index:100}
+@media(max-width:900px){.mobilenav{display:flex}}
+.mobilenav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;background:none;border:none;color:var(--soft);font-size:10px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}
+.mobilenav button.active{color:var(--brown-d)}
+.mobilenav button .ni{font-size:20px}
+
+/* ═══ MAIN CONTENT ═══ */
+.main{padding:0;overflow-y:auto;position:relative;z-index:1;-webkit-overflow-scrolling:touch}
+.main-header{padding:24px 32px 16px;background:rgba(251,247,244,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+@media(max-width:900px){.main-header{padding:max(16px,env(safe-area-inset-top)) 18px 12px}}
+.main-header h1{font-family:'Playfair Display',serif;font-size:24px;color:var(--brown-d)}
+@media(max-width:400px){.main-header h1{font-size:20px}}
+.main-header .date{font-size:13px;color:var(--muted)}
+@media(max-width:400px){.main-header .date{font-size:11px}}
+.main-content{padding:24px 32px 40px}
+@media(max-width:900px){.main-content{padding:16px 14px 110px}}
+
+/* ═══ PAGES ═══ */
+.page{display:none;animation:fadeUp .3s ease}.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ═══ GRID LAYOUTS ═══ */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr}.grid-4{grid-template-columns:1fr 1fr}}
+.span-2{grid-column:span 2}
+@media(max-width:700px){.span-2{grid-column:span 1}}
+
+/* ═══ CARDS ═══ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:24px;position:relative;overflow:hidden;transition:box-shadow .2s}
+.card:hover{box-shadow:0 4px 20px rgba(53,44,36,.04)}
+.card h3{font-family:'Playfair Display',serif;font-size:17px;margin-bottom:10px;color:var(--text)}
+.card-sm{padding:16px}
+.card-accent{position:absolute;top:-8px;right:-8px;font-size:50px;opacity:.05;pointer-events:none}
+@media(max-width:500px){.card{padding:18px;border-radius:14px}.card h3{font-size:16px}}
+
+/* ═══ TIP CARD (Hero style) ═══ */
+.hero-tip{background:linear-gradient(135deg,#FDF6F4 0%,#FBF0EC 50%,#F8EDE6 100%);border:1px solid rgba(139,111,78,.15);padding:32px;border-radius:var(--r);position:relative;overflow:hidden}
+.hero-tip::before{content:'🌿';position:absolute;top:-10px;right:20px;font-size:80px;opacity:.06}
+.hero-tip::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--brown),var(--rose),var(--blush))}
+.hero-tip .tip-badge{display:inline-block;background:rgba(139,111,80,.1);color:var(--cannabis);font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
+.hero-tip h2{font-family:'Playfair Display',serif;font-size:22px;color:var(--brown-d);margin-bottom:8px}
+.hero-tip p{font-size:14px;line-height:1.8;color:var(--text2)}
+.hero-tip .tip-source{font-size:11px;color:var(--muted);font-style:italic;margin-top:10px}
+.hero-tip .tip-cat{position:absolute;bottom:12px;right:16px;width:60px;height:60px;border-radius:50%;object-fit:cover;opacity:.2;border:2px solid white}
+@media(max-width:500px){.hero-tip{padding:22px}.hero-tip h2{font-size:19px}}
+
+/* ═══ STAT CARDS ═══ */
+.stat{text-align:center;padding:18px 12px}
+.stat .icon{font-size:24px;margin-bottom:6px}
+.stat .val{font-size:28px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.stat .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+
+/* ═══ MOOD ═══ */
+.mood-row{display:flex;gap:8px;flex-wrap:wrap}
+.mood-btn{padding:10px 18px;border-radius:100px;border:2px solid var(--border);background:var(--card);cursor:pointer;font-size:13px;transition:all .2s;font-weight:500;-webkit-tap-highlight-color:transparent}
+.mood-btn:hover,.mood-btn.sel{border-color:var(--rose);background:var(--blush-l)}
+@media(max-width:500px){.mood-btn{padding:12px 16px;font-size:14px}}
+
+/* ═══ CHART ═══ */
+.bars{display:flex;align-items:end;gap:5px;height:80px}
+.bar{flex:1;border-radius:4px 4px 0 0;min-width:10px;transition:height .4s;cursor:pointer;position:relative}
+.bar:hover::after{content:attr(data-t);position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:var(--text);color:white;padding:2px 8px;border-radius:4px;font-size:10px;white-space:nowrap}
+
+/* ═══ CYCLE RING ═══ */
+.cycle-ring{width:160px;height:160px;border-radius:50%;border:5px solid var(--blush);margin:12px auto;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:border-color .3s}
+.cycle-ring .dn{font-family:'Playfair Display',serif;font-size:42px;font-weight:700;color:var(--rose)}
+.cycle-ring .dl{font-size:11px;color:var(--muted)}
+@media(max-width:500px){.cycle-ring{width:140px;height:140px}.cycle-ring .dn{font-size:36px}}
+
+/* ═══ RATINGS ═══ */
+.stars{display:flex;gap:6px}.stars span{font-size:26px;cursor:pointer;transition:transform .1s;-webkit-tap-highlight-color:transparent}.stars span:hover{transform:scale(1.15)}
+
+/* ═══ FORMS ═══ */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.fg input,.fg textarea,.fg select{width:100%;padding:14px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:16px;outline:none;transition:border .2s;-webkit-appearance:none}
+.fg input:focus,.fg textarea:focus{border-color:var(--rose)}
+.fg textarea{min-height:80px;resize:vertical}
+
+/* ═══ BUTTONS ═══ */
+.btn{padding:12px 24px;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+@media(max-width:500px){.btn{padding:14px 24px;font-size:15px}}
+.btn-sage{background:linear-gradient(135deg,#8B6F50,#D4918A);color:white}
+.btn-sage:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(212,145,138,.25)}
+.btn-lav{background:linear-gradient(135deg,#B09088,#C4A8A0);color:white}
+.btn-rose{background:linear-gradient(135deg,var(--rose),var(--rose2));color:white}
+.btn-soft{background:var(--bg2);color:var(--text2);border:1px solid var(--border)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-full{width:100%}
+
+/* ═══ TAGS ═══ */
+.tag{display:inline-block;padding:4px 10px;border-radius:100px;font-size:10px;font-weight:700;margin:2px;letter-spacing:.03em}
+.tag-s{background:var(--sage-l);color:var(--sage-d)}.tag-l{background:var(--lavender-l);color:var(--lavender)}
+.tag-r{background:var(--rose-l);color:var(--rose)}.tag-g{background:var(--gold-l);color:var(--gold)}
+
+/* ═══ JOURNAL ═══ */
+.j-entry{background:var(--bg2);border-radius:var(--rs);padding:16px;margin-bottom:10px;border-left:3px solid var(--rose);position:relative}
+.j-entry .j-d{font-size:11px;color:var(--muted)}.j-entry .j-m{float:right;font-size:16px}
+.j-entry .j-t{font-size:14px;line-height:1.6;margin-top:4px}
+.j-entry .j-del{position:absolute;top:8px;right:10px;cursor:pointer;color:var(--soft);font-size:12px}
+.j-entry .j-del:hover{color:var(--rose)}
+
+/* ═══ WISDOM CARDS ═══ */
+.wisdom-card{background:linear-gradient(135deg,#FFFFFF 0%,#F8F0EE 100%);border:1px solid rgba(139,111,78,.12);border-radius:var(--r);padding:20px;margin-bottom:12px}
+.wisdom-card .w-cat{font-size:10px;color:var(--brown);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.wisdom-card h4{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:6px;color:var(--text)}
+.wisdom-card p{font-size:13px;line-height:1.7;color:var(--text2)}
+.wisdom-card .w-src{font-size:10px;color:var(--muted);margin-top:6px;font-style:italic}
+
+/* ═══ MEAL CARD ═══ */
+.meal-item{display:flex;gap:12px;padding:12px;background:var(--bg);border-radius:var(--rs);margin-bottom:8px;align-items:center}
+.meal-item .meal-icon{font-size:28px;flex-shrink:0}
+.meal-item .meal-name{font-weight:600;font-size:14px}
+.meal-item .meal-desc{font-size:12px;color:var(--muted)}
+.meal-item .meal-del{margin-left:auto;cursor:pointer;color:var(--soft);font-size:14px}
+
+/* ═══ SHOPPING LIST ═══ */
+.shop-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.shop-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--sage)}
+.shop-item.checked{text-decoration:line-through;opacity:.5}
+
+/* ═══ RAGDOLL CAT HEADER (decorative) ═══ */
+.cat-hero{position:relative;height:180px;border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.cat-hero img{width:100%;height:100%;object-fit:cover}
+.cat-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(243,234,224,.95) 100%)}
+.cat-hero .cat-text{position:absolute;bottom:16px;left:20px;z-index:1;font-family:'Playfair Display',serif;font-size:20px;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="leaf-pattern"></div>
+
+<!-- ═══ LOGIN ═══ -->
+<div class="login" id="loginScreen" style="display:none">
+  <div class="login-img">
+    <img src="" alt="">
+    <div class="img-text">
+      <h2>Dein Wellness Garden wartet 🌿</h2>
+      <p>Naturmedizin · Zyklustracking · Spiritualität · Self-Care</p>
+    </div>
+  </div>
+  <div class="login-form">
+    <div class="login-box">
+      <div class="logo"><span>🌿🐱</span></div>
+      <h1 class="serif">Wellness Garden</h1>
+      <p class="tagline serif">Friedas persönlicher Wohlfühl-Ort</p>
+      <input type="text" id="lU" placeholder="Benutzername" value="frieda">
+      <input type="password" id="lP" placeholder="Passwort" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="login-btn" onclick="doLogin()">Eintreten 🌸</button>
+      <p class="hint">Beim ersten Besuch wird dein Garten angelegt 🐾</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div class="app active" id="app">
+  <!-- SIDEBAR (Desktop) -->
+  <aside class="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo"><span>🌿</span><h2 class="serif">Wellness Garden</h2></div>
+      <div class="sb-greeting" id="sbGreet">Hallo, Frieda 🐱</div>
+    </div>
+    <nav id="sideNav">
+      <button class="active" onclick="go('home',this)"><span class="ni">🏡</span>Dashboard</button>
+      <button onclick="go('cycle',this)"><span class="ni">🌙</span>Zyklus</button>
+      <button onclick="go('beauty',this)"><span class="ni">✨</span>Beauty & Vitals</button>
+      <button onclick="go('meals',this)"><span class="ni">🍽️</span>Ernährung</button>
+      <button onclick="go('wisdom',this)"><span class="ni">🌿</span>Wissen & Tipps</button>
+      <button onclick="go('journal',this)"><span class="ni">📝</span>Journal</button>
+    </nav>
+    <div class="sb-cat">
+      <img src="https://cdn.pixabay.com/photo/2020/10/05/19/23/cat-5630804_640.jpg" alt="Ragdoll Katze" style="background:var(--bg3)" onerror="this.src='https://cdn.pixabay.com/photo/2019/11/08/11/36/ragdoll-4611189_640.jpg';this.onerror=function(){this.style.display='none';this.parentElement.innerHTML+='<div style=padding:20px;text-align:center;color:var(--muted);font-size:28px>🐱</div>'}">
+      <p>Miau! Vergiss nicht zu trinken 💧</p>
+    </div>
+    <div class="sb-logout"><button onclick="if(confirm('Abmelden?')){document.getElementById('app').classList.remove('active');document.getElementById('loginScreen').style.display='flex'}">Abmelden</button></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="main-header">
+      <div>
+        <h1 class="serif" id="pageTitle">Dashboard</h1>
+        <div class="date" id="todayDate"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted)" id="mobGreet"></div>
+    </div>
+    <div class="main-content">
+
+      <!-- ═══ HOME ═══ -->
+      <div class="page active" id="p-home">
+        <!-- Cat Hero -->
+        <div class="cat-hero">
+          <img src="https://cdn.pixabay.com/photo/2020/10/05/19/23/cat-5630804_1280.jpg" alt="Ragdoll" style="background:var(--bg3)" onerror="this.src='https://cdn.pixabay.com/photo/2019/11/08/11/36/ragdoll-4611189_1280.jpg';this.onerror=function(){this.parentElement.style.background='linear-gradient(135deg,var(--bg3),var(--brown-l))';}">
+          <div class="cat-text" id="heroGreet">Guten Morgen, Frieda 🌸</div>
+        </div>
+
+        <!-- Daily Tip Hero -->
+        <div class="hero-tip" id="dailyTip">
+          <div class="tip-badge">🌿 Tipp des Tages</div>
+          <h2 class="serif" id="tipT">Wird geladen...</h2>
+          <p id="tipP"></p>
+          <div class="tip-source" id="tipS"></div>
+          <img class="tip-cat" src="https://cdn.pixabay.com/photo/2019/11/08/11/36/ragdoll-4611189_640.jpg" alt="" style="background:var(--bg3)" onerror="this.style.display='none'">
+        </div>
+
+        <div style="height:16px"></div>
+
+        <!-- ★ TÄGLICHE UPDATES ★ -->
+        <div class="grid-2">
+          <!-- Mondphase (erweitert) -->
+          <div class="card" style="background:linear-gradient(135deg,#FFFFFF 0%,#F8F0EA 100%)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="font-size:36px" id="moonEmoji">🌙</span>
+              <div>
+                <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Mondphase heute</div>
+                <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--brown-d)" id="moonPhase">—</div>
+              </div>
+            </div>
+            <p style="font-size:13px;line-height:1.7;color:var(--text2)" id="moonMsg"></p>
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+              <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px">MOND IM STIER-KONTEXT:</div>
+              <p style="font-size:12px;line-height:1.6;color:var(--text2)" id="moonStier"></p>
+            </div>
+            <div style="display:flex;justify-content:center;gap:4px;margin-top:10px;font-size:16px" id="moonRow"></div>
+          </div>
+
+          <!-- ♉ STIER — Tägliche Motivation -->
+          <div class="card" style="background:linear-gradient(135deg,#FFFFFF 0%,#FDF8EE 100%)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="font-size:36px">♉</span>
+              <div>
+                <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Stier · Tägliche Weisheit</div>
+                <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--brown-d)" id="taurusTitle">—</div>
+              </div>
+            </div>
+            <p style="font-size:13px;line-height:1.7;color:var(--text2)" id="taurusMsg"></p>
+            <div style="margin-top:10px;padding:8px 12px;background:rgba(196,160,96,.1);border-radius:8px">
+              <div style="font-size:10px;color:var(--gold);font-weight:700;margin-bottom:3px">💡 STIER-CHALLENGE</div>
+              <div style="font-size:12px;color:var(--text2)" id="taurusChallenge"></div>
+            </div>
+          </div>
+
+          <!-- Spirituelle Botschaft -->
+          <div class="card" style="background:linear-gradient(135deg,#FFFFFF 0%,#F8F0EE 100%)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="font-size:32px">🔮</span>
+              <div>
+                <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Spirituelle Botschaft</div>
+                <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--brown-d)" id="spiritTitle">—</div>
+              </div>
+            </div>
+            <p style="font-size:13px;line-height:1.7;color:var(--text2);font-style:italic" id="spiritMsg"></p>
+            <div style="font-size:10px;color:var(--muted);margin-top:6px" id="spiritSrc"></div>
+          </div>
+
+          <!-- Gesundheits-Tipp des Tages -->
+          <div class="card" style="background:linear-gradient(135deg,#FFFFFF 0%,#FDF4F2 100%)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="font-size:32px" id="healthIcon">💊</span>
+              <div>
+                <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Gesundheit heute</div>
+                <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--brown-d)" id="healthTitle">—</div>
+              </div>
+            </div>
+            <p style="font-size:13px;line-height:1.7;color:var(--text2)" id="healthMsg"></p>
+            <div style="font-size:10px;color:var(--muted);margin-top:6px" id="healthSrc"></div>
+          </div>
+
+          <!-- Tägliche Affirmation (Stier-spezifisch) -->
+          <div class="card span-2" style="text-align:center;background:linear-gradient(135deg,#FDF4F2 0%,#FDF8EE 50%,#F8F0EE 100%)">
+            <div style="font-size:28px;margin-bottom:8px">✨♉✨</div>
+            <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Stier-Affirmation des Tages</div>
+            <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--brown-d);line-height:1.5;font-style:italic;max-width:600px;margin:0 auto" id="affirmText">—</div>
+            <div style="margin-top:12px;font-size:11px;color:var(--muted)">Wiederhole diesen Satz 3× heute 🌸</div>
+          </div>
+        </div>
+
+        <div style="height:16px"></div>
+
+        <!-- Stats -->
+        <div class="grid-4">
+          <div class="card card-sm stat"><div class="icon">😴</div><div class="val" style="color:var(--mocha)" id="sSlp">—</div><div class="label">Schlaf (h)</div></div>
+          <div class="card card-sm stat"><div class="icon">💧</div><div class="val" style="color:var(--brown)" id="sWat">—</div><div class="label">Wasser</div></div>
+          <div class="card card-sm stat"><div class="icon">🌙</div><div class="val" style="color:var(--rose)" id="sCyc">—</div><div class="label">Zyklustag</div></div>
+          <div class="card card-sm stat"><div class="icon">⚡</div><div class="val" style="color:var(--caramel)" id="sEng">—</div><div class="label">Energie</div></div>
+        </div>
+
+        <div style="height:16px"></div>
+
+        <!-- Mood + Quick Input -->
+        <div class="grid-2">
+          <div class="card">
+            <h3>Wie fühlst du dich? 🌸</h3>
+            <div class="mood-row" id="moodRow">
+              <div class="mood-btn" onclick="pickMood(this,'😊','Super')">😊 Super</div>
+              <div class="mood-btn" onclick="pickMood(this,'🙂','Gut')">🙂 Gut</div>
+              <div class="mood-btn" onclick="pickMood(this,'😐','Okay')">😐 Okay</div>
+              <div class="mood-btn" onclick="pickMood(this,'😔','Müde')">😔 Müde</div>
+              <div class="mood-btn" onclick="pickMood(this,'😣','Meh')">😣 Meh</div>
+              <div class="mood-btn" onclick="pickMood(this,'🌿','Chill')">🌿 Chill</div>
+            </div>
+            <div style="margin-top:12px"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">Stimmung (7 Tage)</div><div class="bars" id="moodBars"></div></div>
+          </div>
+          <div class="card">
+            <h3>Schnelleingabe 📝</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="fg" style="margin:0"><label>Schlaf</label><input type="number" id="qS" placeholder="7.5" step=".5"></div>
+              <div class="fg" style="margin:0"><label>Wasser</label><input type="number" id="qW" placeholder="8"></div>
+              <div class="fg" style="margin:0"><label>Gewicht</label><input type="number" id="qWt" placeholder="60" step=".1"></div>
+              <div class="fg" style="margin:0"><label>Energie 1-10</label><input type="number" id="qE" min="1" max="10" placeholder="7"></div>
+            </div>
+            <button class="btn btn-sage btn-sm btn-full" style="margin-top:10px" onclick="saveQuick()">Speichern 🌱</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CYCLE ═══ -->
+      <div class="page" id="p-cycle">
+        <div class="grid-2">
+          <div class="card" style="text-align:center">
+            <h3>Zyklustracker 🌙</h3>
+            <div class="cycle-ring" id="cRing"><div class="dn" id="cDay">—</div><div class="dl">Zyklustag</div></div>
+            <div id="cPhase" style="font-weight:600;font-size:15px;color:var(--rose);margin:8px 0">—</div>
+            <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:12px 0">
+              <div style="background:var(--rose);flex:5"></div><div style="background:var(--sage-l);flex:8"></div><div style="background:var(--gold);flex:3"></div><div style="background:var(--lavender-l);flex:12"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted)"><span>🩸 Mens</span><span>🌱 Follikel</span><span>✨ Eisprung</span><span>🌙 Luteal</span></div>
+            <div style="margin-top:16px"><div class="fg"><label>Letzter Beginn</label><input type="date" id="cStart" onchange="updCyc()"></div>
+            <div class="fg"><label>Zykluslänge</label><input type="number" id="cLen" value="28" min="21" max="40" onchange="updCyc()"></div>
+            <button class="btn btn-rose btn-sm btn-full" onclick="logPeriod()">🩸 Periode begonnen</button></div>
+          </div>
+          <div class="card">
+            <h3>Symptome heute</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:6px" id="symTags">
+              <span class="tag tag-r" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Krämpfe</span>
+              <span class="tag tag-l" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Kopfschmerzen</span>
+              <span class="tag tag-s" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Blähungen</span>
+              <span class="tag tag-g" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Müdigkeit</span>
+              <span class="tag tag-r" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Stimmungsschwankung</span>
+              <span class="tag tag-l" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Heißhunger</span>
+              <span class="tag tag-s" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Rückenschmerzen</span>
+              <span class="tag tag-g" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Brustspannen</span>
+              <span class="tag tag-r" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Übelkeit</span>
+              <span class="tag tag-l" style="cursor:pointer;opacity:.4" onclick="tSym(this)">Schlaflos</span>
+            </div>
+            <button class="btn btn-soft btn-sm btn-full" style="margin-top:14px" onclick="saveSym()">Symptome speichern</button>
+            <div style="margin-top:16px">
+              <h3>🌿 Zyklusernährung</h3>
+              <div id="cycleFoodTip" style="font-size:13px;color:var(--text2);line-height:1.6;margin-top:6px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ BEAUTY ═══ -->
+      <div class="page" id="p-beauty">
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-accent">✨</span>
+            <h3>Haut · Haare · Nägel</h3>
+            <div style="margin-bottom:14px"><label style="font-size:12px;color:var(--muted)">🧴 Haut</label><div class="stars" id="rSk"><span onclick="sr('sk',1)">☆</span><span onclick="sr('sk',2)">☆</span><span onclick="sr('sk',3)">☆</span><span onclick="sr('sk',4)">☆</span><span onclick="sr('sk',5)">☆</span></div></div>
+            <div style="margin-bottom:14px"><label style="font-size:12px;color:var(--muted)">💇‍♀️ Haare</label><div class="stars" id="rHa"><span onclick="sr('ha',1)">☆</span><span onclick="sr('ha',2)">☆</span><span onclick="sr('ha',3)">☆</span><span onclick="sr('ha',4)">☆</span><span onclick="sr('ha',5)">☆</span></div></div>
+            <div style="margin-bottom:14px"><label style="font-size:12px;color:var(--muted)">💅 Nägel</label><div class="stars" id="rNa"><span onclick="sr('na',1)">☆</span><span onclick="sr('na',2)">☆</span><span onclick="sr('na',3)">☆</span><span onclick="sr('na',4)">☆</span><span onclick="sr('na',5)">☆</span></div></div>
+            <div class="fg"><textarea id="bNotes" placeholder="Notizen (neue Creme, Veränderungen...)"></textarea></div>
+            <button class="btn btn-lav btn-sm btn-full" onclick="saveBeauty()">Speichern ✨</button>
+          </div>
+          <div class="card">
+            <span class="card-accent">🌿</span>
+            <h3>Supplements & Verdauung</h3>
+            <div style="font-size:14px" id="supList">
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><span>🌿 CBD-Öl</span><input type="checkbox"></div>
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><span>🧲 Magnesium</span><input type="checkbox"></div>
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><span>☀️ Vitamin D3</span><input type="checkbox"></div>
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><span>🐟 Omega-3</span><input type="checkbox"></div>
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><span>🌺 Mönchspfeffer</span><input type="checkbox"></div>
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><span>🫖 Frauenmantel</span><input type="checkbox"></div>
+              <div style="display:flex;justify-content:space-between;padding:9px 0"><span>💊 Biotin</span><input type="checkbox"></div>
+            </div>
+            <div style="margin-top:16px"><h3>🫄 Verdauung</h3>
+            <div class="mood-row" style="margin-top:8px"><div class="mood-btn" onclick="logDig('super',this)">😊 Super</div><div class="mood-btn" onclick="logDig('okay',this)">🙂 Okay</div><div class="mood-btn" onclick="logDig('bläh',this)">😮‍💨 Blähungen</div><div class="mood-btn" onclick="logDig('meh',this)">😣 Unwohl</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ MEALS ═══ -->
+      <div class="page" id="p-meals">
+        <div class="grid-2">
+          <!-- Meal Plan -->
+          <div class="card span-2">
+            <h3>🍽️ Speiseplan</h3>
+            <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+              <button class="btn btn-soft btn-sm" onclick="showDay('Mo')">Mo</button><button class="btn btn-soft btn-sm" onclick="showDay('Di')">Di</button><button class="btn btn-soft btn-sm" onclick="showDay('Mi')">Mi</button><button class="btn btn-soft btn-sm" onclick="showDay('Do')">Do</button><button class="btn btn-soft btn-sm" onclick="showDay('Fr')">Fr</button><button class="btn btn-soft btn-sm" onclick="showDay('Sa')">Sa</button><button class="btn btn-soft btn-sm" onclick="showDay('So')">So</button>
+            </div>
+            <div id="mealPlanView"></div>
+          </div>
+
+          <!-- Add Meal -->
+          <div class="card">
+            <h3>➕ Gericht erstellen</h3>
+            <div class="fg"><label>Name</label><input type="text" id="mName" placeholder="z.B. Goldene Milch Bowl"></div>
+            <div class="fg"><label>Mahlzeit</label><select id="mType"><option>🌅 Frühstück</option><option>☀️ Mittag</option><option>🌙 Abend</option><option>🍵 Snack</option></select></div>
+            <div class="fg"><label>Zutaten (eine pro Zeile)</label><textarea id="mIng" placeholder="200g Haferflocken&#10;1 Banane&#10;1 TL Kurkuma&#10;..."></textarea></div>
+            <div class="fg"><label>Zubereitung</label><textarea id="mPrep" placeholder="Haferflocken kochen, Kurkuma einrühren..."></textarea></div>
+            <div class="fg"><label>Tag</label><select id="mDay"><option>Mo</option><option>Di</option><option>Mi</option><option>Do</option><option>Fr</option><option>Sa</option><option>So</option></select></div>
+            <button class="btn btn-sage btn-full" onclick="addMeal()">Gericht speichern 🌱</button>
+          </div>
+
+          <!-- Shopping List -->
+          <div class="card">
+            <h3>🛒 Einkaufsliste</h3>
+            <div style="display:flex;gap:6px;margin-bottom:12px">
+              <input type="text" id="shopInput" placeholder="Zutat hinzufügen..." style="flex:1;padding:10px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);font-size:14px;outline:none" onkeydown="if(event.key==='Enter')addShopItem()">
+              <button class="btn btn-sage btn-sm" onclick="addShopItem()">+</button>
+            </div>
+            <button class="btn btn-soft btn-sm" style="margin-bottom:12px" onclick="autoShopList()">🔄 Aus Speiseplan generieren</button>
+            <div id="shopList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ WISDOM (Tipps-Katalog + Spiritualität) ═══ -->
+      <div class="page" id="p-wisdom">
+        <!-- Category Filter -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+          <button class="btn btn-sage btn-sm" onclick="filterWis('all')">Alle</button>
+          <button class="btn btn-soft btn-sm" onclick="filterWis('haut')">🧴 Haut & Haare</button>
+          <button class="btn btn-soft btn-sm" onclick="filterWis('health')">💊 Gesundheit</button>
+          <button class="btn btn-soft btn-sm" onclick="filterWis('rezept')">🍵 Vitamin-Rezepte</button>
+          <button class="btn btn-soft btn-sm" onclick="filterWis('spirit')">🔮 Spiritualität</button>
+          <button class="btn btn-soft btn-sm" onclick="filterWis('alltag')">🌿 Alltagstipps</button>
+          <button class="btn btn-soft btn-sm" onclick="filterWis('zyklus')">🌙 Zyklus</button>
+        </div>
+        <div id="wisdomList"></div>
+      </div>
+
+      <!-- ═══ JOURNAL ═══ -->
+      <div class="page" id="p-journal">
+        <div class="grid-2">
+          <div class="card span-2">
+            <h3>Tagebuch 📝</h3>
+            <div class="fg"><textarea id="jIn" placeholder="Was beschäftigt dich heute? 🐱🌿"></textarea></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+              <span class="tag tag-s" style="cursor:pointer;opacity:.4" onclick="tJT(this)" data-t="wellness">🌿 Wellness</span>
+              <span class="tag tag-l" style="cursor:pointer;opacity:.4" onclick="tJT(this)" data-t="zyklus">🌙 Zyklus</span>
+              <span class="tag tag-r" style="cursor:pointer;opacity:.4" onclick="tJT(this)" data-t="food">🥗 Ernährung</span>
+              <span class="tag tag-g" style="cursor:pointer;opacity:.4" onclick="tJT(this)" data-t="selfcare">✨ Self-Care</span>
+              <span class="tag tag-l" style="cursor:pointer;opacity:.4" onclick="tJT(this)" data-t="spirit">🔮 Spirituell</span>
+            </div>
+            <button class="btn btn-sage btn-full" onclick="saveJ()">Eintrag speichern 🌸</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;margin:16px 0;flex-wrap:wrap">
+          <button class="btn btn-soft btn-sm" onclick="filterJ('all')">Alle</button>
+          <button class="btn btn-soft btn-sm" onclick="filterJ('wellness')">🌿</button>
+          <button class="btn btn-soft btn-sm" onclick="filterJ('zyklus')">🌙</button>
+          <button class="btn btn-soft btn-sm" onclick="filterJ('food')">🥗</button>
+          <button class="btn btn-soft btn-sm" onclick="filterJ('selfcare')">✨</button>
+          <button class="btn btn-soft btn-sm" onclick="filterJ('spirit')">🔮</button>
+        </div>
+        <div id="jEntries"></div>
+        <div class="card" style="margin-top:20px"><h3>📚 Archiv</h3><div id="jArchive"></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MOBILE NAV -->
+  <nav class="mobilenav" id="mobNav">
+    <button class="active" onclick="go('home',this)"><span class="ni">🏡</span>Home</button>
+    <button onclick="go('cycle',this)"><span class="ni">🌙</span>Zyklus</button>
+    <button onclick="go('beauty',this)"><span class="ni">✨</span>Beauty</button>
+    <button onclick="go('meals',this)"><span class="ni">🍽️</span>Essen</button>
+    <button onclick="go('wisdom',this)"><span class="ni">🌿</span>Wissen</button>
+    <button onclick="go('journal',this)"><span class="ni">📝</span>Journal</button>
+  </nav>
+</div>
+
+<script>
+// ═══ DATA ═══
+let D={moods:[],vitals:[],journal:[],cycle:{start:null,length:28},beauty:[],symptoms:[],meals:{},shop:[],tips_seen:[]};
+const SK='fg_v2';
+function ld(){try{const s=localStorage.getItem(SK);if(s){const p=JSON.parse(s);Object.keys(p).forEach(k=>D[k]=p[k])}}catch(e){}}
+function sv(){try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}}
+function td(){return new Date().toLocaleDateString('de-DE')}
+function nw(){return new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+
+// ═══ LOGIN (hardcoded) ═══
+const USER='Frieda';
+function doLogin(){boot()}
+function boot(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').classList.add('active');
+  try{ld()}catch(e){console.error('ld:',e)}
+  try{greet()}catch(e){console.error('greet:',e)}
+  try{setDate()}catch(e){console.error('setDate:',e)}
+  try{renderAll()}catch(e){console.error('renderAll:',e)}
+  try{showTip()}catch(e){console.error('showTip:',e)}
+  var dy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+  try{showDailyUpdates(dy)}catch(e){console.error('showDailyUpdates:',e)}
+}
+// boot() wird am Ende aufgerufen
+function greet(){const h=new Date().getHours(),g=h<12?'Guten Morgen':h<17?'Hallo':h<21?'Guten Abend':'Gute Nacht';document.getElementById('sbGreet').textContent=`${g}, Frieda 🐱`;document.getElementById('heroGreet').textContent=`${g}, Frieda 🌸`;document.getElementById('mobGreet').textContent=`${g} 🌸`}
+function setDate(){const d=new Date();document.getElementById('todayDate').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+
+// ═══ NAV ═══
+const PT={home:'Dashboard',cycle:'Zyklus',beauty:'Beauty & Vitals',meals:'Ernährung',wisdom:'Wissen & Tipps',journal:'Journal'};
+function go(p,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('p-'+p).classList.add('active');document.querySelectorAll('#sideNav button,#mobNav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');document.querySelectorAll(btn&&btn.closest('.mobilenav')?'#sideNav button':'#mobNav button').forEach((b,i)=>{const sn=['home','cycle','beauty','meals','wisdom','journal'];if(sn[i]===p)b.classList.add('active')});document.getElementById('pageTitle').textContent=PT[p]||p}
+
+// ═══ DAILY TIP ═══
+const TIPS=[
+{icon:'🍵',cat:'rezept',t:'Ingwer-Kurkuma-Shot',p:'1cm Ingwer + 1 TL Kurkuma + Prise Pfeffer + Zitrone in warmem Wasser. Entzündungshemmend und wärmend.',s:'Ayurveda'},
+{icon:'🌿',cat:'alltag',t:'Lavendel-Kissen',p:'3 Tropfen Lavendelöl aufs Kissen. Studien zeigen signifikante Schlafverbesserung. Perfekt bei Vollmond-Unruhe.',s:'Complement Ther Med, 2015'},
+{icon:'🫖',cat:'zyklus',t:'Frauenmantel bei Krämpfen',p:'2 TL getrockneter Frauenmantel + 250ml kochendes Wasser, 10 Min. ziehen. Traditionell bei Menstruationsbeschwerden.',s:'Phytotherapie'},
+{icon:'🔮',cat:'spirit',t:'Mondphasen-Ritual',p:'Bei Neumond: Setze Intentionen, schreibe 3 Wünsche auf. Bei Vollmond: Loslassen — schreibe auf was du freigibst und verbrenne das Papier sicher.',s:'Lunare Spiritualität'},
+{icon:'🧘',cat:'spirit',t:'4-7-8 Atemmeditation',p:'Einatmen (4 Sek.), Halten (7 Sek.), Ausatmen (8 Sek.). 4 Zyklen. Verbindet dich mit deinem Parasympathikus und dem gegenwärtigen Moment.',s:'Dr. Andrew Weil'},
+{icon:'🥑',cat:'haut',t:'Avocado-Honig-Maske',p:'½ Avocado + 1 EL Honig + 1 TL Olivenöl mischen. 15 Min. aufs Gesicht. Die Fettsäuren nähren trockene Haut tiefenwirksam.',s:'Naturkosmetik'},
+{icon:'🌰',cat:'health',t:'Magnesium — das Anti-Stress-Mineral',p:'Roher Kakao enthält ~500mg Mg/100g. 1 TL in warmer Pflanzenmilch = natürliches Beruhigungsmittel.',s:'Nutrients Journal'},
+{icon:'🔮',cat:'spirit',t:'Kristall-Energie: Amethyst',p:'Amethyst am Nachttisch fördert ruhigen Schlaf und spirituelle Klarheit. In der Kristallheilkunde gilt er als Schutzstein gegen negative Energie.',s:'Kristallheilkunde'},
+{icon:'🌿',cat:'alltag',t:'Cannabis-Tee Ritual',p:'CBD-Blüten mit heißem (nicht kochendem!) Wasser übergießen, etwas Kokosfett dazu (für Bioverfügbarkeit). 10 Min. ziehen. Entspannend am Abend.',s:'Phytomedizin'},
+{icon:'🫐',cat:'rezept',t:'Antioxidantien-Smoothie',p:'Blaubeeren + Spinat + Banane + 1 TL Spirulina + Hafermilch. Schützt Zellen, stärkt Haare, macht wach.',s:'Ernährungswissenschaft'},
+{icon:'🌙',cat:'zyklus',t:'Seed Cycling',p:'Follikelphase: 1 EL Leinsamen + 1 EL Kürbiskerne. Lutealphase: 1 EL Sesam + 1 EL Sonnenblumenkerne. Unterstützt den Hormonhaushalt natürlich.',s:'Integrative Medizin'},
+{icon:'🔮',cat:'spirit',t:'Chakra-Check am Morgen',p:'Schließe die Augen. Scanne von unten nach oben durch deine 7 Chakren. Wo spürst du Blockaden? Atme dorthin. Rot → Orange → Gelb → Grün → Blau → Indigo → Violett.',s:'Energiearbeit'},
+{icon:'🧴',cat:'haut',t:'Rosenwasser-Toner',p:'Rosenwasser in Sprühflasche. Über den Tag als Gesichtstoner sprühen. Hydratisiert, beruhigt, und riecht himmlisch.',s:'Persische Tradition'},
+{icon:'🥒',cat:'haut',t:'Gurke gegen Augenringe',p:'Gekühlte Gurkenscheiben 10 Min. auf die Augen. Vitamin K reduziert dunkle Augenringe. Bonus: extrem entspannend.',s:'Hausmittel'},
+{icon:'🍫',cat:'health',t:'Bitterschokolade als Medizin',p:'70%+ Kakao, 20g täglich: senkt Blutdruck, verbessert Durchblutung, hebt die Stimmung (Serotonin!). Guilt-free Genuss.',s:'Heart Journal'},
+{icon:'🔮',cat:'spirit',t:'Journaling bei Vollmond',p:'Schreibe bei Vollmond auf: Was habe ich in den letzten 2 Wochen manifestiert? Was darf gehen? Vollmond = Ernte + Loslassen.',s:'Mondrituale'},
+{icon:'🫚',cat:'rezept',t:'Goldene Milch',p:'1 TL Kurkuma + Prise Pfeffer + 1 TL Kokosöl + Pflanzenmilch erwärmen. Antientzündlich, gut für Gelenke, Haut und Seele.',s:'Ayurveda'},
+{icon:'💅',cat:'haut',t:'Olivenöl-Bad für Nägel',p:'Fingerspitzen 5 Min. in lauwarmes Olivenöl. Stärkt brüchige Nägel und pflegt die Nagelhaut. 2x pro Woche.',s:'Hausmittel'},
+{icon:'🌿',cat:'health',t:'Mönchspfeffer bei PMS',p:'20-40mg Vitex agnus-castus täglich. Kann PMS-Symptome wie Brustspannen, Stimmungsschwankungen und Krämpfe deutlich reduzieren.',s:'BMJ, 2001'},
+{icon:'🔮',cat:'spirit',t:'Räuchern mit Salbei',p:'Weißer Salbei reinigt die Energie eines Raumes. Fenster öffnen, Salbei anzünden, durch jeden Raum gehen. Setzt Intention: "Nur Licht und Liebe dürfen hier sein."',s:'Indigene Tradition'},
+{icon:'🛁',cat:'alltag',t:'Basenbad für Balance',p:'3 EL Natron ins Badewasser, 30 Min. baden. Entsäuert über die Haut, entspannt Muskeln, pflegt die Haut. Perfekt mit Kerzenlicht.',s:'Naturheilkunde'},
+{icon:'🌙',cat:'zyklus',t:'Yin Yoga in der Lutealphase',p:'In der 2. Zyklushälfte: sanftes Yin Yoga. Schmetterling, Kindshaltung, liegender Twist. Ehre die nach-innen-gerichtete Energie.',s:'Zyklusbewusstes Yoga'},
+{icon:'🍋',cat:'rezept',t:'Morgen-Elixier',p:'Warmes Wasser + Zitronensaft + 1 TL Apfelessig + 1 TL Honig. Kurbelt Verdauung an, alkalisiert den Körper, stärkt Immunsystem.',s:'Volksmedizin'},
+{icon:'🔮',cat:'spirit',t:'Manifestations-Technik 369',p:'Schreibe deine Intention: 3x morgens, 6x mittags, 9x abends. 33 Tage lang. Die Wiederholung programmiert dein Unterbewusstsein auf Empfang.',s:'Nikola Tesla / Manifestation'},
+{icon:'🥝',cat:'health',t:'Kiwi: Schönheitsgeheimnis',p:'2 Kiwis = mehr Vitamin C als eine Orange. Essentiell für Kollagenbildung. Haut wird straffer, Haare glänzender.',s:'Dermatologie'},
+{icon:'🌿',cat:'alltag',t:'Hanfsamen-Power',p:'3 EL geschälte Hanfsamen ins Müsli oder auf Salat. Perfektes Omega-3/6-Verhältnis, viel pflanzliches Protein und Magnesium.',s:'Ernährungswissenschaft'},
+{icon:'🔮',cat:'spirit',t:'Dankbarkeits-Ritual',p:'Jeden Abend 3 Dinge aufschreiben, für die du dankbar bist. Neurowissenschaft bestätigt: Dankbarkeit aktiviert das Belohnungszentrum und senkt Cortisol.',s:'Positive Psychologie'},
+{icon:'🧄',cat:'health',t:'Knoblauch: Natürliches Antibiotikum',p:'1 rohe Zehe zerdrücken, 10 Min. warten (Allicin-Aktivierung), dann essen. Antimikrobiell, immunstärkend, herzschützend.',s:'Avicenna J Phytomed'},
+{icon:'🫒',cat:'haut',t:'Rizinusöl für Wimpern',p:'Abends Rizinusöl mit sauberer Mascara-Bürste auf die Wimpern auftragen. Nach 4-6 Wochen: sichtbar längere, dichtere Wimpern.',s:'Naturkosmetik'},
+{icon:'🔮',cat:'spirit',t:'Meditation der liebenden Güte',p:'Setze dich still hin. Wiederhole innerlich: "Möge ich glücklich sein. Möge ich gesund sein. Möge ich in Frieden leben." Dehne es auf andere aus.',s:'Buddhistische Tradition'},
+];
+
+function showTip(){
+  try{
+    var dy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+    var t=TIPS[dy%TIPS.length];
+    document.getElementById('tipT').textContent=t.icon+' '+t.t;
+    document.getElementById('tipP').textContent=t.p;
+    document.getElementById('tipS').textContent=t.s?'Quelle: '+t.s:'';
+    if(!D.tips_seen.find(function(x){return x.date===td()})){D.tips_seen.push({date:td(),tip:t});D.tips_seen=D.tips_seen.slice(-365);sv()}
+    renderWisdom();
+  }catch(e){console.error('showTip:',e)}
+}
+
+// ═══ TÄGLICHE UPDATES ═══
+var MOON_CYCLE=29.53;
+function getMoonPhase(){var known=new Date(2000,0,6);var diff=(Date.now()-known.getTime())/864e5;var phase=((diff%MOON_CYCLE)+MOON_CYCLE)%MOON_CYCLE;
+  if(phase<1.85)return{e:'🌑',n:'Neumond',m:'Zeit für Neubeginn. Setze Intentionen und pflanze Samen für das, was du manifestieren willst. Schreibe 3 Wünsche auf und vertraue dem Universum.'};
+  if(phase<5.53)return{e:'🌒',n:'Zunehmende Sichel',m:'Deine Intentionen wachsen. Bleibe fokussiert auf deine Ziele. Guter Tag für neue Projekte und erste Schritte. Die Energie baut sich auf.'};
+  if(phase<9.22)return{e:'🌓',n:'Erstes Viertel',m:'Herausforderungen sind Wachstumschancen. Triff Entscheidungen mit Mut und Klarheit. Deine Willenskraft ist stark — nutze sie.'};
+  if(phase<12.91)return{e:'🌔',n:'Zunehmender Mond',m:'Fast Vollmond — deine Energie steigt. Verfeinere deine Pläne, bringe Dinge zum Abschluss. Guter Zeitpunkt für Social-Events und Kreativität.'};
+  if(phase<16.61)return{e:'🌕',n:'Vollmond',m:'Höhepunkt der Energie! Zeit zum Loslassen und Dankbar sein. Schreibe auf was du freigibst. Emotionen können intensiver sein — sei sanft zu dir selbst.'};
+  if(phase<20.30)return{e:'🌖',n:'Abnehmender Mond',m:'Reflektiere und integriere. Was hast du gelernt? Guter Zeitpunkt für Dankbarkeits-Journaling und tiefe Gespräche.'};
+  if(phase<23.99)return{e:'🌗',n:'Letztes Viertel',m:'Loslassen und Vergeben. Räume auf — physisch und emotional. Entrümple einen Schrank oder ein altes Denkmuster.'};
+  return{e:'🌘',n:'Abnehmende Sichel',m:'Stille und Rückzug. Ehre dein Bedürfnis nach Ruhe. Meditiere, bade, sei in der Natur. Bald beginnt ein neuer Zyklus.'}}
+
+const SPIRIT=[
+  {t:'Die Kraft der Intention',m:'Deine Gedanken erschaffen deine Realität. Was du denkst, strahlst du aus. Was du ausstrahlst, ziehst du an. Achte heute bewusst auf deine Gedanken und lenke sie in Richtung Fülle.',s:'Universelles Gesetz der Anziehung'},
+  {t:'Verbindung mit Mutter Erde',m:'Stehe heute 5 Minuten barfuß auf der Erde — Gras, Sand oder Stein. Spüre wie Erdenergie durch deine Fußsohlen aufsteigt und dich erdet. Du bist Teil der Natur.',s:'Earthing / Grounding'},
+  {t:'Dein inneres Kind heilen',m:'Schließe die Augen und stelle dir dein 5-jähriges Ich vor. Was braucht dieses Kind? Sicherheit? Freude? Sage ihm: „Ich bin hier. Du bist sicher. Du wirst geliebt."',s:'Inneres-Kind-Arbeit'},
+  {t:'Synchronizitäten erkennen',m:'Achte heute auf Zeichen des Universums — wiederkehrende Zahlen (11:11, 22:22), zufällige Begegnungen, Lieder im Radio. Das Universum kommuniziert ständig mit dir.',s:'Carl Jung / Synchronizität'},
+  {t:'Die Weisheit deines Körpers',m:'Dein Körper spricht zu dir. Schmerz ist eine Botschaft, nicht nur ein Symptom. Wo hältst du Spannung? Atme dorthin und frage: Was willst du mir sagen?',s:'Körperintelligenz'},
+  {t:'Vergebung als Befreiung',m:'Vergebung ist kein Geschenk an den anderen — es ist Freiheit für dich. Schreibe den Namen einer Person auf und sage: „Ich vergebe dir und gebe mir selbst Frieden."',s:'Ho\'oponopono'},
+  {t:'Das Gesetz der Entsprechung',m:'Wie innen, so außen. Wie oben, so unten. Wenn du inneren Frieden findest, spiegelt sich das in deiner äußeren Welt. Beginne immer bei dir selbst.',s:'Hermetische Prinzipien'},
+  {t:'Traumdeutung',m:'Halte heute Nacht ein Notizbuch am Bett. Schreibe sofort nach dem Aufwachen deine Träume auf — noch bevor du das Handy anfasst. Träume sind Botschaften deines Unterbewusstseins.',s:'Jungianische Psychologie'},
+  {t:'Energetischer Schutz',m:'Visualisiere eine goldene Lichtkugel um deinen Körper. Sie lässt Liebe durch, hält aber negative Energie fern. Sage: „Ich bin geschützt und nur Licht darf mich erreichen."',s:'Energiearbeit'},
+  {t:'Weibliche Urkraft',m:'Du trägst die Weisheit von Tausenden Generationen von Frauen in dir. Dein Zyklus verbindet dich mit dem Mond, den Gezeiten und dem Rhythmus der Erde. Das ist Magie.',s:'Shakti-Tradition'},
+  {t:'Meditation der Stille',m:'Setze dich 10 Minuten in Stille. Kein Mantra, keine Technik. Beobachte einfach. Was kommt hoch? Lass es kommen und gehen wie Wolken. Du bist der Himmel, nicht die Wolken.',s:'Zen-Buddhismus'},
+  {t:'Dein Herzchakra öffnen',m:'Lege beide Hände auf dein Herz. Atme tief ein und spüre die Wärme. Sage innerlich: „Ich öffne mein Herz für Liebe — für mich selbst und für andere." Spüre wie es sich weitet.',s:'Chakra-Meditation'},
+  {t:'Die Macht der Worte',m:'Worte haben Frequenzen. „Ich kann nicht" hat eine andere Schwingung als „Ich lerne noch." Achte heute darauf, wie du über dich selbst sprichst. Wähle Worte der Kraft.',s:'Dr. Masaru Emoto'},
+  {t:'Ahnenweisheit',m:'Du bist das Ergebnis Tausender Überlebender. Deine Ahnen haben Kriege, Krankheiten und Katastrophen überlebt — damit DU hier sein kannst. Ehre ihre Stärke in dir.',s:'Ahnenmedizin'},
+  {t:'Fülle-Bewusstsein',m:'Mangel-Denken zieht Mangel an. Sage heute bei allem was du siehst: „Es gibt genug für alle." Wenn du Geld ausgibst, sage: „Es kommt vervielfacht zurück."',s:'Abundance Mindset'},
+  {t:'Ätherische Öle als Medizin',m:'Weihrauch-Öl auf den Punkt zwischen den Augenbrauen (Drittes Auge). Fördert spirituelle Klarheit und innere Ruhe. In vielen Kulturen heilig.',s:'Aromatherapie / Ayurveda'},
+  {t:'Der heilige Atem',m:'Pranayama — Wechselatmung: Rechts einatmen (4 Sek.), beide zu (4 Sek.), links ausatmen (4 Sek.), links einatmen, beide zu, rechts aus. 5 Runden. Balanciert deine Energie.',s:'Yogische Tradition'},
+  {t:'Kristalle für den Tag',m:'Rosenquarz: Selbstliebe und Herzöffnung. Amethyst: Intuition und Ruhe. Citrin: Freude und Fülle. Schwarzer Turmalin: Schutz. Wähle einen Kristall für heute.',s:'Kristallheilkunde'},
+  {t:'Neue Erde Bewusstsein',m:'Du bist nicht nur ein Mensch mit spirituellen Erfahrungen. Du bist ein spirituelles Wesen mit menschlichen Erfahrungen. Erinnere dich heute daran wer du wirklich bist.',s:'Eckhart Tolle'},
+  {t:'Cacao-Zeremonie für dich',m:'Bereite bewusst eine Tasse rohen Kakao zu. Halte die Tasse, setze eine Intention und trinke langsam. Kakao öffnet das Herz — die Mayas nannten ihn „Speise der Götter".',s:'Maya-Tradition'},
+];
+
+const HEALTH=[
+  {icon:'🫁',t:'Tiefes Atmen',m:'Die meisten Menschen nutzen nur 30% ihrer Lungenkapazität. Atme heute 3× bewusst tief in den Bauch — 6 Sek. ein, 6 Sek. aus. Senkt Blutdruck und Cortisol sofort.',s:'Am J Cardiol'},
+  {icon:'💧',t:'Hydration-Check',m:'Dein Gehirn besteht zu 75% aus Wasser. Schon 2% Dehydration reduziert kognitive Leistung um 20%. Trinke heute mindestens 8 Gläser — dein Körper dankt es dir.',s:'Nutrients Journal'},
+  {icon:'🦴',t:'Vitamin D & Knochen',m:'80% der Deutschen haben Vitamin-D-Mangel im Winter. 4000 IU täglich ist sicher und stärkt Knochen, Immunsystem und Stimmung. Am besten mit Fett einnehmen.',s:'Endocrine Society'},
+  {icon:'🧠',t:'Darm-Hirn-Achse',m:'90% des Serotonins (Glückshormon) wird im Darm produziert. Ein gesunder Darm = bessere Stimmung. Probiotika, Ballaststoffe und fermentierte Lebensmittel helfen.',s:'Cell, 2019'},
+  {icon:'🫀',t:'Herzgesundheit',m:'7 Minuten Spaziergang nach jeder Mahlzeit senkt den Blutzucker um bis zu 30%. Kein Gym nötig — Bewegung nach dem Essen ist einer der effektivsten Health-Hacks.',s:'Sports Medicine'},
+  {icon:'😴',t:'Schlafhygiene',m:'Bildschirmlicht unterdrückt Melatonin um 50%. Letzte Stunde vor dem Schlafen: kein Handy. Stattdessen lesen, Tee trinken, Journaling. Dein Schlaf wird tiefer.',s:'Harvard Sleep Medicine'},
+  {icon:'🌡️',t:'Kälteexposition',m:'30 Sekunden kaltes Wasser am Ende der Dusche aktiviert braunes Fettgewebe, stärkt das Immunsystem und hebt die Stimmung durch Noradrenalin-Ausschüttung.',s:'Eur J Appl Physiol'},
+  {icon:'🧬',t:'Autophagie',m:'16 Stunden fasten (z.B. 20-12 Uhr essen) aktiviert Autophagie — dein Körper recycelt beschädigte Zellen. Anti-Aging auf zellulärer Ebene. 2-3× pro Woche reicht.',s:'Nobelpreis Medizin 2016'},
+  {icon:'🌿',t:'Adaptogene',m:'Ashwagandha, Rhodiola, Reishi — Adaptogene helfen dem Körper Stress zu managen ohne Nebenwirkungen. Perfekt in stressigen Wochen. Als Tee oder Kapsel.',s:'Phytomedicine'},
+  {icon:'👁️',t:'20-20-20 Regel',m:'Alle 20 Minuten Bildschirmarbeit: 20 Sekunden auf etwas schauen das 20 Fuß (6m) entfernt ist. Reduziert digitale Augenermüdung um 50%.',s:'Ophthalmology'},
+  {icon:'🧘',t:'Vagusnerv aktivieren',m:'Der Vagusnerv steuert deine Entspannung. Aktiviere ihn: Kaltes Wasser ins Gesicht, summen (Bienen-Atem), gurgeln, oder die Zunge an den Gaumen drücken.',s:'Neuroscience'},
+  {icon:'🫚',t:'Entzündungshemmer',m:'Chronische Entzündung = Ursache vieler Krankheiten. Natürliche Hemmer: Kurkuma, Omega-3, Ingwer, Beeren, grüner Tee. Zucker und Weißmehl fördern Entzündung.',s:'J Am Coll Nutr'},
+  {icon:'💪',t:'Muskeln & Langlebigkeit',m:'Muskelmasse ist der #1 Prädiktor für Langlebigkeit. 2× pro Woche Krafttraining reicht. Besonders wichtig für Frauen ab 30 — gegen Osteoporose.',s:'BMJ, 2022'},
+  {icon:'🫐',t:'Polyphenole',m:'Die buntesten Lebensmittel haben die meisten Polyphenole (Zellschutz): Blaubeeren, Granatapfel, dunkle Schokolade, Rotwein (in Maßen), grüner Tee.',s:'Free Radical Biology'},
+  {icon:'🧠',t:'Neuroplastizität',m:'Dein Gehirn formt sich ständig um. Neue Dinge lernen (Sprache, Instrument, Route) stärkt neuronale Verbindungen. 15 Min. pro Tag reichen für echte Veränderung.',s:'Nature Neuroscience'},
+];
+
+const AFFIRM=[
+  'Ich bin geerdet wie die Erde selbst — stark, beständig und voller Leben. ♉',
+  'Meine Sturheit ist meine Stärke — ich gebe nicht auf wenn es zählt. ♉',
+  'Ich verdiene Schönheit, Genuss und Fülle — das ist mein Geburtsrecht als Stier. ♉',
+  'Ich lasse Veränderung zu, auch wenn es sich unbequem anfühlt. Wachstum braucht Bewegung. ♉',
+  'Mein Körper ist mein Tempel — ich nähre ihn mit Liebe und Sorgfalt. ♉',
+  'Ich bin loyal und zuverlässig — und ich ziehe Menschen an die das wertschätzen. ♉',
+  'Heute übe ich Flexibilität — ich darf meinen Plan auch mal ändern. ♉',
+  'Ich vertraue dem Prozess. Nicht alles muss sofort perfekt sein. ♉',
+  'Meine sinnliche Natur ist ein Geschenk — ich genieße mit allen Sinnen. ♉',
+  'Ich lasse Kontrolle los und vertraue darauf, dass alles gut wird. ♉',
+  'Mein Wert hängt nicht von meinem Besitz ab — ich BIN genug. ♉',
+  'Ich bin offen für neue Perspektiven, auch wenn ich meine eigene liebe. ♉',
+  'Meine Geduld ist eine Superkraft — große Dinge brauchen Zeit. ♉',
+  'Ich erlaube mir Verletzlichkeit zu zeigen — das macht mich nicht schwach. ♉',
+  'Ich bin die Königin meines eigenen Gartens — alles wächst in meinem Tempo. ♉',
+  'Heute lasse ich Perfektionismus los. Gut genug IST gut genug. ♉',
+  'Ich teile großzügig — Geben macht mich reicher, nicht ärmer. ♉',
+  'Veränderung ist nicht mein Feind — sie ist meine Einladung zu wachsen. ♉',
+  'Ich vergebe schneller — Groll festhalten vergiftet nur mich selbst. ♉',
+  'Meine Beständigkeit gibt anderen Halt — das ist eine wunderbare Gabe. ♉',
+  'Ich bin sinnlich, kraftvoll und erdverbunden — eine wahre Venus-Tochter. ♉',
+  'Heute sage ich Ja zu etwas Neuem — der Stier darf auch springen. ♉',
+  'Ich bin dankbar für meine Stärke und arbeite an meiner Geschmeidigkeit. ♉',
+  'Meine Intuition ist stark — ich vertraue meinem Bauchgefühl. ♉',
+  'Ich bin würdig — bedingungslos und vollkommen. Die Erde trägt mich. ♉',
+  'Ich atme Stabilität ein und Kontrolle aus. Balance ist der Schlüssel. ♉',
+  'Mein innerer Frieden ist wichtiger als Recht zu haben. ♉',
+  'Ich bin wie ein alter Baum — tief verwurzelt und doch tanzend im Wind. ♉',
+  'Heute praktiziere ich Loslassen — ich muss nicht alles festhalten. ♉',
+  'Ich bin Stier-Energie: ausdauernd, loyal, sinnlich und unaufhaltsam. ♉',
+];
+
+// ═══ ♉ STIER — TÄGLICHE WEISHEIT ═══
+const TAURUS=[
+  {t:'Deine Stier-Stärke: Geduld',m:'Der Stier ist das geduldigste Zeichen. Während andere aufgeben, machst du weiter. Heute: Nutze diese Kraft bewusst. Ein Projekt das andere längst aufgegeben hätten? Du schaffst das.',ch:'Arbeite heute 15 Minuten an etwas, das du schon lange vor dir herschiebst.'},
+  {t:'Stier-Schatten: Sturheit',m:'Dein stärkstes Merkmal kann auch dein größter Schatten sein. Wenn du merkst, dass du dich festbeißt — frage dich: Halte ich an dieser Position fest weil sie RICHTIG ist, oder weil ich Veränderung fürchte?',ch:'Sage heute bewusst zu einer Meinung: „Da hast du Recht, ich sehe das anders jetzt."'},
+  {t:'Venus-Energie nutzen',m:'Venus regiert den Stier — du hast eine natürliche Verbindung zu Schönheit, Sinnlichkeit und Genuss. Das ist KEINE Schwäche! Gönn dir heute etwas Schönes ohne Schuldgefühle.',ch:'Kaufe dir Blumen oder zünde deine Lieblingskerze an. Tu es FÜR DICH.'},
+  {t:'Stier-Schatten: Besitzdenken',m:'Stiere neigen dazu, festzuhalten — Menschen, Dinge, Gewohnheiten. Besitz gibt dir Sicherheit, aber zu viel davon wird zum Gefängnis. Frage dich: Was besitze ich, das eigentlich MICH besitzt?',ch:'Gib heute etwas weg das du nicht mehr brauchst. Physisch oder emotional.'},
+  {t:'Deine Stier-Stärke: Zuverlässigkeit',m:'Menschen können sich auf dich verlassen — das ist GOLD wert in einer Welt voller Flatterhaftigkeit. Du bist der Fels in der Brandung. Erkenne diesen Wert heute.',ch:'Schreibe einer Person die du liebst: „Du kannst dich auf mich verlassen."'},
+  {t:'Stier-Schatten: Komfortzone',m:'Dein Bedürfnis nach Sicherheit kann dich daran hindern zu wachsen. Die besten Dinge liegen oft KNAPP außerhalb deiner Komfortzone. Nicht weit — nur einen Schritt.',ch:'Tu heute EINE Sache die dich leicht nervös macht. Ein Anruf, eine Frage, ein neuer Weg.'},
+  {t:'Stier & Erdung',m:'Als Erdzeichen bist du von Natur aus geerdet — aber in stressigen Zeiten verlierst du diese Verbindung. Heute: Stehe barfuß auf Erde oder Gras. Spüre wie Wurzeln aus deinen Füßen wachsen.',ch:'5 Minuten barfuß draußen stehen. Atme die Erdenergie ein.'},
+  {t:'Stier-Schatten: Eifersucht',m:'Dein Treue-Instinkt hat eine Kehrseite: Du wirst schnell eifersüchtig. Eifersucht = Angst vor Verlust. Aber wahre Sicherheit kommt von innen, nicht von Kontrolle über andere.',ch:'Wenn heute ein eifersüchtiger Gedanke aufkommt: Atme, und sage dir „Ich bin sicher."'},
+  {t:'Deine Stier-Stärke: Sinnlichkeit',m:'Du erlebst die Welt intensiver als die meisten. Essen schmeckt dir besser, Berührungen fühlen sich tiefer an, Natur berührt dich mehr. Das ist ein GESCHENK. Lebe es heute voll aus.',ch:'Iss heute ein Essen BEWUSST — ohne Handy, langsam, mit geschlossenen Augen beim ersten Bissen.'},
+  {t:'Stier-Schatten: Widerstand gegen Veränderung',m:'„Das haben wir schon immer so gemacht" — der Stier-Klassiker. Veränderung fühlt sich bedrohlich an. Aber: Ein Garten der nie umgegraben wird, trägt keine neuen Früchte.',ch:'Ändere heute EINE kleine Routine: Anderer Weg zur Arbeit, neues Gericht, andere Sitzposition.'},
+  {t:'Stier-Mondzyklus',m:'Als Stier bist du besonders vom Mond beeinflusst. Neumond = Samen pflanzen (neue Pläne). Zunehmend = wachsen lassen. Vollmond = ernten und feiern. Abnehmend = loslassen und ruhen.',ch:'Schau heute Nacht den Mond an und fühle die Verbindung. Du bist Natur.'},
+  {t:'Deine Stier-Stärke: Ausdauer',m:'Wo andere sprinten und zusammenbrechen, gehst du stetig. Marathon, nicht Sprint. Deine Projekte tragen Früchte — sie brauchen nur Zeit. Vertraue deinem Tempo.',ch:'Nenne 3 Dinge die du durch Ausdauer erreicht hast. Feiere das still.'},
+  {t:'Stier-Schatten: Übermäßiger Genuss',m:'Venus liebt Genuss — aber der Stier-Schatten ist Übermaß. Zu viel Essen, zu viel Shopping, zu viel Komfort. Genuss ist heilig, aber Balance ist der Schlüssel.',ch:'Genieße heute etwas das NICHTS kostet: Sonnenlicht, eine Umarmung, tiefes Atmen.'},
+  {t:'Stier & Finanzen',m:'Stiere haben einen natürlichen Sinn für Geld und materielle Sicherheit. Das ist gut! Aber lass Geld nicht zu deinem Sicherheitsanker werden. Wahre Sicherheit kommt von innen.',ch:'Spende heute einen kleinen Betrag oder gib jemandem etwas umsonst. Fülle zieht Fülle an.'},
+  {t:'Deine Stier-Stärke: Loyalität',m:'Wenn du liebst, liebst du TIEF und für immer. Das ist unglaublich selten und wertvoll. Aber achte darauf, dass deine Loyalität ERWIDERT wird. Du verdienst was du gibst.',ch:'Überprüfe: Gibst du in einer Beziehung mehr als du bekommst? Das darfst du ändern.'},
+  {t:'Stier-Schatten: Nachtragend',m:'Du vergibst schwer — und vergisst nie. Groll ist wie Gift das DU trinkst. Es schadet nur dir. Vergebung bedeutet nicht gutheißen — es bedeutet DICH befreien.',ch:'Denke an eine Person der du grollst. Sage innerlich: „Ich lasse dich los. Ich befreie mich."'},
+  {t:'Stier & Kreativität',m:'Venus schenkt dir ästhetisches Empfinden. Du siehst Schönheit wo andere Chaos sehen. Kochen, Gärtnern, Dekorieren, Mode — das sind deine kreativen Kanäle. Nutze sie!',ch:'Erstelle heute etwas Schönes: Dekoriere einen Raum um, koche etwas Neues, male etwas.'},
+  {t:'Stier-Selbstliebe',m:'Du sorgst so gut für andere — aber sorgst du auch so gut für DICH? Der Stier gibt und gibt. Heute: Du zuerst. Das ist nicht egoistisch, das ist überlebensnotwendig.',ch:'Sage heute 3x NEIN zu etwas, damit du JA zu dir selbst sagen kannst.'},
+  {t:'Stier-Schatten: Materialismus',m:'Schöne Dinge machen dich glücklich — aber nur kurz. Wahres Stier-Glück kommt von tiefen Verbindungen, von Natur, von innerem Frieden. Material ist Bonus, nicht Basis.',ch:'Verbringe heute 20 Min. in der Natur OHNE Handy. Spüre den Unterschied.'},
+  {t:'Stier-Mondtipp',m:'Der Mond im Stier (alle ~28 Tage für 2-3 Tage) ist DEINE Zeit. Dann: Koche dein Lieblingsgericht, umgib dich mit Schönheit, mach es dir gemütlich. Der Kosmos verwöhnt dich.',ch:'Markiere im Kalender wann der Mond das nächste Mal im Stier steht. Plane einen Self-Care-Abend.'},
+];
+
+function showDailyUpdates(dy){
+  // Mondphase
+  try{
+    var moon=getMoonPhase();
+    document.getElementById('moonEmoji').textContent=moon.e;
+    document.getElementById('moonPhase').textContent=moon.n;
+    document.getElementById('moonMsg').textContent=moon.m;
+    var moonStierTips=['Neumond: Als Stier ist jetzt deine beste Zeit Samen zu pflanzen — neue Gewohnheiten, Sparpläne, Gartenprojekte.','Zunehmend: Deine natürliche Ausdauer wird vom wachsenden Mond verstärkt. Bleib dran!','Vollmond: Emotionen können bei Stieren besonders intensiv sein. Dankbarkeits-Ritual im Mondlicht!','Abnehmend: Loslassen-Zeit. Was darf gehen? Ein Gegenstand, ein Groll, eine Gewohnheit?'];
+    var moonIdx=moon.e==='🌑'||moon.e==='🌒'?0:moon.e==='🌓'||moon.e==='🌔'?1:moon.e==='🌕'||moon.e==='🌖'?2:3;
+    document.getElementById('moonStier').textContent=moonStierTips[moonIdx];
+    var phases=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+    var cIdx=phases.indexOf(moon.e);
+    document.getElementById('moonRow').innerHTML=phases.map(function(p,i){return '<span style="opacity:'+(i===cIdx?'1':'.25')+';font-size:'+(i===cIdx?'22px':'14px')+'">'+p+'</span>'}).join('');
+  }catch(e){console.error('moon:',e)}
+
+  // Stier
+  try{
+    var tau=TAURUS[dy%TAURUS.length];
+    document.getElementById('taurusTitle').textContent=tau.t;
+    document.getElementById('taurusMsg').textContent=tau.m;
+    document.getElementById('taurusChallenge').textContent=tau.ch;
+  }catch(e){console.error('taurus:',e)}
+
+  // Spirituell
+  try{
+    var sp=SPIRIT[dy%SPIRIT.length];
+    document.getElementById('spiritTitle').textContent=sp.t;
+    document.getElementById('spiritMsg').textContent=sp.m;
+    document.getElementById('spiritSrc').textContent=sp.s||'';
+  }catch(e){console.error('spirit:',e)}
+
+  // Gesundheit
+  try{
+    var hl=HEALTH[dy%HEALTH.length];
+    document.getElementById('healthIcon').textContent=hl.icon;
+    document.getElementById('healthTitle').textContent=hl.t;
+    document.getElementById('healthMsg').textContent=hl.m;
+    document.getElementById('healthSrc').textContent=hl.s?'Quelle: '+hl.s:'';
+  }catch(e){console.error('health:',e)}
+
+  // Affirmation
+  try{
+    document.getElementById('affirmText').textContent=AFFIRM[dy%AFFIRM.length];
+  }catch(e){console.error('affirm:',e)}
+}
+
+// ═══ WISDOM CATALOG ═══
+function renderWisdom(filter='all'){
+  const el=document.getElementById('wisdomList');
+  let tips=TIPS;
+  if(filter!=='all')tips=TIPS.filter(t=>t.cat===filter);
+  el.innerHTML=tips.map(t=>`<div class="wisdom-card"><div class="w-cat">${t.cat==='spirit'?'🔮 Spiritualität':t.cat==='haut'?'🧴 Haut & Haare':t.cat==='health'?'💊 Gesundheit':t.cat==='rezept'?'🍵 Rezept':t.cat==='zyklus'?'🌙 Zyklus':'🌿 Alltag'}</div><h4>${t.icon} ${t.t}</h4><p>${t.p}</p>${t.s?`<div class="w-src">${t.s}</div>`:''}</div>`).join('');
+}
+function filterWis(f){renderWisdom(f)}
+
+// ═══ MOOD ═══
+function pickMood(el,emoji,label){document.querySelectorAll('#moodRow .mood-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');D.moods.push({emoji,label,date:td(),time:nw()});D.moods=D.moods.slice(-90);sv();renderMoodBars()}
+function renderMoodBars(){const el=document.getElementById('moodBars');const ms={'Super':5,'Gut':4,'Chill':4,'Okay':3,'Müde':2,'Meh':1};const l7=D.moods.slice(-7);if(!l7.length){el.innerHTML='';return}el.innerHTML=l7.map(m=>{const s=ms[m.label]||3;const h=Math.max(8,s/5*80);const c=s>=4?'var(--brown2)':s>=3?'var(--caramel)':'var(--rose)';return`<div class="bar" style="height:${h}px;background:${c}" data-t="${m.emoji} ${m.date}"></div>`}).join('')}
+
+// ═══ QUICK DATA ═══
+function saveQuick(){const e={date:td(),time:nw()};const s=parseFloat(document.getElementById('qS').value);const w=parseInt(document.getElementById('qW').value);const wt=parseFloat(document.getElementById('qWt').value);const en=parseInt(document.getElementById('qE').value);if(s)e.sleep=s;if(w)e.water=w;if(wt)e.weight=wt;if(en)e.energy=en;if(Object.keys(e).length<=2)return;D.vitals.push(e);D.vitals=D.vitals.slice(-90);sv();['qS','qW','qWt','qE'].forEach(id=>document.getElementById(id).value='');renderStats();alert('Gespeichert! 🌱')}
+function renderStats(){const v=D.vitals.filter(x=>x.date===td());const l=v[v.length-1]||{};document.getElementById('sSlp').textContent=l.sleep||'—';document.getElementById('sWat').textContent=l.water||'—';document.getElementById('sEng').textContent=l.energy||'—'}
+
+// ═══ CYCLE ═══
+function updCyc(){const s=document.getElementById('cStart').value;const l=parseInt(document.getElementById('cLen').value)||28;if(s){D.cycle={start:s,length:l};sv();renderCyc()}}
+function logPeriod(){D.cycle.start=new Date().toISOString().split('T')[0];document.getElementById('cStart').value=D.cycle.start;sv();renderCyc();alert('Periodenbeginn gespeichert! 🩸')}
+function renderCyc(){if(!D.cycle.start){document.getElementById('cDay').textContent='—';document.getElementById('cPhase').textContent='Trage deinen letzten Periodenbeginn ein';document.getElementById('sCyc').textContent='—';return}
+  const s=new Date(D.cycle.start),n=new Date(),diff=Math.floor((n-s)/864e5)+1,day=((diff-1)%D.cycle.length)+1;
+  let ph,c,food;
+  if(day<=5){ph='Menstruation 🩸';c='var(--rose)';food='<b>Empfohlen:</b> Eisenreiche Kost (Spinat, Linsen, rote Beete), wärmende Suppen, Ingwertee. Vermeide Koffein und kalte Speisen.'}
+  else if(day<=13){ph='Follikelphase 🌱';c='var(--sage)';food='<b>Empfohlen:</b> Leichte, frische Kost. Fermentiertes (Kimchi, Sauerkraut), Leinsamen, Brokkoli. Energie steigt — nutze sie!'}
+  else if(day<=16){ph='Eisprung ✨';c='var(--gold)';food='<b>Empfohlen:</b> Leichte Proteine, rohe Gemüse, Quinoa. Ballaststoffreich essen. Libido und Energie auf dem Höhepunkt!'}
+  else{ph='Lutealphase 🌙';c='var(--lavender)';food='<b>Empfohlen:</b> Komplexe Kohlenhydrate (Süßkartoffel, Vollkorn), Magnesium (Kakao!), B6 (Bananen). Heißhunger ist normal — wähle bewusst.'}
+  document.getElementById('cDay').textContent=day;document.getElementById('cPhase').textContent=ph;document.getElementById('cPhase').style.color=c;document.getElementById('cRing').style.borderColor=c;document.getElementById('sCyc').textContent=day;document.getElementById('cycleFoodTip').innerHTML=food;
+  if(D.cycle.start)document.getElementById('cStart').value=D.cycle.start;document.getElementById('cLen').value=D.cycle.length}
+function tSym(el){el.style.opacity=el.style.opacity>.5?'.4':'1'}
+function saveSym(){const sel=[...document.querySelectorAll('#symTags .tag')].filter(t=>parseFloat(t.style.opacity)>.5).map(t=>t.textContent.trim());if(sel.length){D.symptoms.push({date:td(),symptoms:sel});sv();alert('Gespeichert! 🌸')}}
+
+// ═══ BEAUTY ═══
+let rats={sk:0,ha:0,na:0};
+function sr(t,v){rats[t]=v;const el=document.getElementById('r'+t.charAt(0).toUpperCase()+t.charAt(1));[...el.children].forEach((s,i)=>s.textContent=i<v?'★':'☆')}
+function saveBeauty(){D.beauty.push({date:td(),skin:rats.sk,hair:rats.ha,nails:rats.na,notes:document.getElementById('bNotes').value.trim()});D.beauty=D.beauty.slice(-90);sv();document.getElementById('bNotes').value='';rats={sk:0,ha:0,na:0};['rSk','rHa','rNa'].forEach(id=>{[...document.getElementById(id).children].forEach(s=>s.textContent='☆')});alert('Gespeichert! ✨')}
+function logDig(v,el){document.querySelectorAll('#p-beauty .mood-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');D.digestion=(D.digestion||[]);D.digestion.push({date:td(),v});sv()}
+
+// ═══ MEALS ═══
+function addMeal(){const name=document.getElementById('mName').value.trim();if(!name)return;const type=document.getElementById('mType').value;const ing=document.getElementById('mIng').value.trim();const prep=document.getElementById('mPrep').value.trim();const day=document.getElementById('mDay').value;if(!D.meals)D.meals={};if(!D.meals[day])D.meals[day]=[];D.meals[day].push({name,type,ing,prep});sv();['mName','mIng','mPrep'].forEach(id=>document.getElementById(id).value='');showDay(day);alert('Gericht gespeichert! 🌱')}
+function showDay(d){if(!D.meals)D.meals={};const meals=D.meals[d]||[];const el=document.getElementById('mealPlanView');if(!meals.length){el.innerHTML=`<div style="color:var(--muted);font-size:13px;padding:16px;text-align:center">Noch keine Gerichte für ${d} 🌿</div>`;return}
+el.innerHTML=`<div style="font-weight:600;margin-bottom:8px">${d}</div>`+meals.map((m,i)=>`<div class="meal-item"><div class="meal-icon">${m.type.split(' ')[0]}</div><div><div class="meal-name">${m.name}</div><div class="meal-desc">${m.ing?m.ing.split('\n').slice(0,3).join(', ')+'...':''}</div></div><span class="meal-del" onclick="delMeal('${d}',${i})">✕</span></div>`).join('')}
+function delMeal(d,i){D.meals[d].splice(i,1);sv();showDay(d)}
+function addShopItem(){const v=document.getElementById('shopInput').value.trim();if(!v)return;D.shop.push({name:v,done:false});sv();document.getElementById('shopInput').value='';renderShop()}
+function autoShopList(){if(!D.meals)return;Object.values(D.meals).flat().forEach(m=>{if(m.ing)m.ing.split('\n').forEach(line=>{const l=line.trim();if(l&&!D.shop.find(s=>s.name===l))D.shop.push({name:l,done:false})})});sv();renderShop();alert('Einkaufsliste aus Speiseplan generiert! 🛒')}
+function renderShop(){const el=document.getElementById('shopList');el.innerHTML=D.shop.map((s,i)=>`<div class="shop-item ${s.done?'checked':''}"><input type="checkbox" ${s.done?'checked':''} onchange="D.shop[${i}].done=this.checked;sv();renderShop()"><span>${s.name}</span><span style="margin-left:auto;cursor:pointer;color:var(--soft)" onclick="D.shop.splice(${i},1);sv();renderShop()">✕</span></div>`).join('')}
+
+// ═══ JOURNAL ═══
+let jTags=[];
+function tJT(el){const t=el.dataset.t;if(jTags.includes(t)){jTags=jTags.filter(x=>x!==t);el.style.opacity='.4'}else{jTags.push(t);el.style.opacity='1'}}
+function saveJ(){const t=document.getElementById('jIn').value.trim();if(!t)return;D.journal.push({date:td(),time:nw(),text:t,tags:[...jTags],mood:D.moods.length?D.moods[D.moods.length-1].emoji:''});D.journal=D.journal.slice(-500);document.getElementById('jIn').value='';jTags=[];document.querySelectorAll('#p-journal [data-t]').forEach(x=>x.style.opacity='.4');sv();renderJ();alert('Gespeichert! 📝')}
+function delJ(i){D.journal.splice(i,1);sv();renderJ()}
+function filterJ(f){renderJ(f)}
+function renderJ(filter='all'){const el=document.getElementById('jEntries');let ent=D.journal.slice().reverse();if(filter!=='all')ent=ent.filter(e=>e.tags&&e.tags.includes(filter));if(!ent.length){el.innerHTML='<div style="color:var(--muted);font-size:13px">Noch keine Einträge 🌿</div>';return}
+el.innerHTML=ent.slice(0,20).map(e=>{const ri=D.journal.length-1-D.journal.slice().reverse().indexOf(e);const tags=(e.tags||[]).map(t=>`<span class="tag ${t==='wellness'?'tag-s':t==='zyklus'?'tag-l':t==='food'?'tag-r':t==='spirit'?'tag-l':'tag-g'}">${t}</span>`).join('');return`<div class="j-entry"><span class="j-del" onclick="delJ(${ri})">✕</span><div class="j-d">${e.date} ${e.time||''}</div>${e.mood?`<span class="j-m">${e.mood}</span>`:''}<div class="j-t">${e.text}</div>${tags?`<div style="margin-top:6px">${tags}</div>`:''}</div>`}).join('');
+// Archive
+const ar=document.getElementById('jArchive');const bm={};D.journal.forEach(e=>{const p=e.date.split('.');const k=p[1]+'.'+p[2];if(!bm[k])bm[k]=[];bm[k].push(e)});
+ar.innerHTML=Object.keys(bm).sort().reverse().map(m=>`<div style="margin-bottom:12px"><div style="font-family:'Playfair Display',serif;font-size:14px;color:var(--brown-d);border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:6px">📅 ${m} (${bm[m].length})</div>${bm[m].slice(-3).map(e=>`<div style="font-size:11px;color:var(--muted);padding:3px 0">${e.date}: ${e.text.slice(0,70)}${e.text.length>70?'...':''}</div>`).join('')}</div>`).join('')}
+
+// ═══ RENDER ═══
+function renderAll(){
+  try{renderStats()}catch(e){console.error('renderStats:',e)}
+  try{renderMoodBars()}catch(e){console.error('renderMoodBars:',e)}
+  try{renderCyc()}catch(e){console.error('renderCyc:',e)}
+  try{renderJ()}catch(e){console.error('renderJ:',e)}
+  try{renderShop()}catch(e){console.error('renderShop:',e)}
+  try{showDay('Mo')}catch(e){console.error('showDay:',e)}
+  try{renderWisdom()}catch(e){console.error('renderWisdom:',e)}
+}
+
+// ═══ AUTO-START (muss am Ende stehen!) ═══
+boot();
+</script>
+</body>
+</html>
